@@ -76,7 +76,7 @@ static std::string fetch(HTTPClient &http, NetworkClient &client, NetworkClientS
       error = "Certificate not trusted: " + hostname();
     } else if (!WiFi.hostByName(hostname().c_str(), ip)) error = hostname() + " not found in DNS";
     else if (WiFi.RSSI() < -75) error = "Weak WiFi (" + std::to_string(WiFi.RSSI()) + " dBm), no answer";
-    else error = "No answer from " + hostname();
+    else error = "No reply from " + hostname();
   }
   http.end();
   return error;

@@ -188,7 +188,7 @@ Here is where you find things:
 | "Access denied (403)" | A proxy or firewall in front of Uptime Kuma blocks the display |
 | "... not found in DNS" | This network can't resolve the name. Check the address or use the IP |
 | "Certificate not trusted" | It isn't from Let's Encrypt, see [HTTP or HTTPS](#http-or-https) |
-| "No answer from ..." | Check the address and port, and whether you can open it from the same WiFi |
+| "No reply from ..." | Check the address and port, and whether you can open it from the same WiFi |
 | "Weak WiFi" | The signal is too weak and requests get lost. This happens easily inside a metal rack, so try moving the display or your access point |
 
 You can also read the log over USB. Replace the port with yours:

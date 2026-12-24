@@ -170,7 +170,7 @@ int main(int argc, char **argv) {
   shot("3_outage");
   Snapshot off = build(normal);
   off.connection = Connection::NO_SERVER;
-  off.message = "No answer from uptime.example.com";
+  off.message = "No reply from uptime.example.com";
   uiUpdate(off);
   CHECK(uiAlert());
   shot("4_kuma_unreachable");
