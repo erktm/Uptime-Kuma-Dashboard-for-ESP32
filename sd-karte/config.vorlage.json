@@ -1,0 +1,18 @@
+{
+  "wlan": {
+    "name": "HIER WLAN-NAME EINTRAGEN",
+    "passwort": "HIER WLAN-PASSWORT EINTRAGEN"
+  },
+  "kuma": {
+    "adresse": "https://uptime.example.com",
+    "statusseite": "rack",
+    "abfrage_sekunden": 30
+  },
+  "anzeige": {
+    "helligkeit": 80,
+    "nacht_helligkeit": 10,
+    "nacht_von": "22:30",
+    "nacht_bis": "07:00",
+    "kopfstehend": false
+  }
+}

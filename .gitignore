@@ -1,0 +1,7 @@
+# Zugangsdaten: nur config.vorlage.json gehoert ins Repository
+config.json
+*.env
+
+firmware/
+vorschau/bilder/live*.png
+.DS_Store
