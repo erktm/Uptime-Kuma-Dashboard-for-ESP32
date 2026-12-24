@@ -1,11 +1,11 @@
 #pragma once
-// Oberflaeche mit LVGL, 480 x 320. Ohne Hardwarezugriff, laeuft auch in der Vorschau.
+// Interface built with LVGL, 480 x 320. No hardware access, also runs in the preview.
 #include "kuma.h"
 
 void uiStart();
-void uiMeldung(const char *titel, const char *text);  // ganzseitig: Start und Einrichtung
-void uiLage(const Lage &lage);
-void uiUhr(time_t jetzt);   // jede Sekunde, blaettert auch
-void uiAntippen(int x, int y);  // Kachel oeffnet die Historie, sonst zurueck oder blaettern
-int uiGeoeffnet();          // Id des Dienstes in der Historie, -1 = Homebildschirm
-bool uiStoerung();          // true, wenn etwas Aufmerksamkeit braucht
+void uiMessage(const char *title, const char *text);  // full screen: startup and setup
+void uiUpdate(const Snapshot &snapshot);
+void uiClock(time_t now);  // every second, also turns the pages
+void uiTap(int x, int y);  // a tile opens the history, otherwise back or next page
+int uiOpenService();       // id of the service in the history, -1 = home screen
+bool uiAlert();            // true if something needs attention

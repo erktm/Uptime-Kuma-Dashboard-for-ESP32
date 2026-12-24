@@ -1,0 +1,18 @@
+{
+  "wifi": {
+    "name": "YOUR WIFI NAME",
+    "password": "YOUR WIFI PASSWORD"
+  },
+  "kuma": {
+    "url": "https://uptime.example.com",
+    "status_page": "rack",
+    "poll_seconds": 30
+  },
+  "display": {
+    "brightness": 80,
+    "night_brightness": 10,
+    "night_from": "22:30",
+    "night_to": "07:00",
+    "upside_down": false
+  }
+}

@@ -1,7 +1,7 @@
-# Zugangsdaten: nur config.vorlage.json gehoert ins Repository
+# WiFi password: only config.example.json belongs in the repository
 config.json
 *.env
 
 firmware/
-vorschau/bilder/live*.png
+preview/images/live*.png
 .DS_Store

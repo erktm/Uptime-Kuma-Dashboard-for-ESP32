@@ -1,41 +1,41 @@
 #pragma once
-// Datenmodell und Auswertung der Statusseite von Uptime Kuma. Ohne Hardwarezugriff,
-// laeuft auch in der Vorschau auf dem Mac.
+// Data model and parser for the status page of Uptime Kuma. No hardware access,
+// also runs in the preview on your computer.
 #include <ArduinoJson.h>
 #include <ctime>
 #include <string>
 #include <vector>
 
-enum Status : uint8_t { AUS = 0, AN = 1, PRUEFT = 2, WARTUNG = 3, UNBEKANNT = 255 };
+enum Status : uint8_t { DOWN = 0, UP = 1, RECHECKING = 2, MAINTENANCE = 3, UNKNOWN = 255 };
 
-struct Pruefung {
-  uint32_t zeit;     // Unixzeit
-  int16_t ping;      // ms, -1 = keine Angabe
+struct Check {
+  uint32_t time;  // Unix time
+  int16_t ping;   // ms, -1 = unknown
   uint8_t status;
 };
 
-struct Dienst {
+struct Service {
   int id = 0;
   std::string name;
-  Status status = UNBEKANNT;
-  int ping = -1;               // ms, -1 = keine Angabe
-  float verfuegbar24 = -1;     // Anteil 0..1, -1 = keine Angabe
-  time_t gestoertSeit = 0;     // Beginn der laufenden Stoerung
-  std::vector<Pruefung> verlauf;  // letzte Pruefungen (Kuma liefert 100), neueste zuletzt
+  Status status = UNKNOWN;
+  int ping = -1;               // ms, -1 = unknown
+  float uptime24 = -1;         // 0..1, -1 = unknown
+  time_t downSince = 0;        // start of the current outage
+  std::vector<Check> history;  // latest checks (Kuma sends 100), newest last
 };
 
-enum class Verbindung { START, KEIN_WLAN, KEIN_SERVER, FEHLER, OK };
+enum class Connection { START, NO_WIFI, NO_SERVER, OK };
 
-struct Lage {
-  Verbindung verbindung = Verbindung::START;
-  std::string hinweis;         // Klartext zur Stoerung oder zum Startvorgang
-  time_t stand = 0;            // letzte erfolgreiche Abfrage
-  std::vector<Dienst> dienste;
+struct Snapshot {
+  Connection connection = Connection::START;
+  std::string message;  // what is wrong, in plain words
+  time_t updated = 0;   // last successful poll
+  std::vector<Service> services;
 };
 
-// Namen und Reihenfolge aus /api/status-page/<seite>
-bool leseStatusseite(const char *json, size_t len, std::vector<Dienst> &dienste, ArduinoJson::Allocator *a);
-// Zustand aus /api/status-page/heartbeat/<seite>
-bool leseHeartbeats(const char *json, size_t len, std::vector<Dienst> &dienste, ArduinoJson::Allocator *a);
-// "2026-12-24 02:02:13.123" (UTC) nach Unixzeit, 0 bei Fehler
-time_t zeitAusUtc(const char *s);
+// Names and order from /api/status-page/<slug>
+bool parseStatusPage(const char *json, size_t len, std::vector<Service> &services, ArduinoJson::Allocator *a);
+// State from /api/status-page/heartbeat/<slug>
+bool parseHeartbeats(const char *json, size_t len, std::vector<Service> &services, ArduinoJson::Allocator *a);
+// "2026-12-24 02:02:13.123" (UTC) to Unix time, 0 on error
+time_t parseUtc(const char *s);

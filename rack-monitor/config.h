@@ -1,18 +1,18 @@
 #pragma once
-// Einstellungen aus /config.json auf der SD-Karte. Ohne Hardwarezugriff.
+// Settings from /config.json on the SD card. No hardware access.
 #include <string>
 
 struct Config {
-  std::string ssid, passwort;
-  std::string adresse, seite;
-  int abfrageSekunden = 30;
-  int helligkeit = 80;          // Prozent
-  int nachtHelligkeit = 10;     // Prozent
-  int nachtVon = 22 * 60 + 30;  // Minuten seit Mitternacht
-  int nachtBis = 7 * 60;
-  bool kopfstehend = false;
+  std::string ssid, password;
+  std::string url, statusPage;
+  int pollSeconds = 30;
+  int brightness = 80;           // percent
+  int nightBrightness = 10;      // percent
+  int nightFrom = 22 * 60 + 30;  // minutes since midnight
+  int nightTo = 7 * 60;
+  bool upsideDown = false;
 };
 
-// Liefert "" bei Erfolg, sonst eine Meldung fuer die Anzeige
-std::string leseConfig(const char *json, size_t len, Config &c);
-bool istNacht(const Config &c, int minuteDesTages);
+// Returns "" on success, otherwise a message for the display
+std::string parseConfig(const char *json, size_t len, Config &c);
+bool isNight(const Config &c, int minuteOfDay);

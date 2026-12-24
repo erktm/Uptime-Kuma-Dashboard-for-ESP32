@@ -1,4 +1,4 @@
-// Montserrat Bold (SIL Open Font License 1.1), aus dem LVGL-Paket uebernommen
+// Montserrat Bold (SIL Open Font License 1.1), taken from the LVGL package
 #include "fonts.h"
 const unsigned char font_bold_ttf[] = {
 0,1,0,0,0,16,1,0,0,4,0,0,71,68,69,70,223,73,220,84,

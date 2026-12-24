@@ -1,9 +1,9 @@
 #pragma once
 #include <stdint.h>
-// Startsequenz des Panels, unveraendert aus Freenoves ST77922.cpp (CC BY-NC-SA 3.0):
+// Startup sequence of the panel, unmodified from Freenove's ST77922.cpp (CC BY-NC-SA 3.0):
 // https://github.com/Freenove/Freenove_ESP32_S3_Display
 // https://creativecommons.org/licenses/by-nc-sa/3.0/
-// Aufbau je Befehl: Register, Anzahl Datenbytes, Wartezeit danach in ms, Daten
+// Format per command: register, number of data bytes, delay afterwards in ms, data
 static const uint8_t ST77922_INIT[] = {
   0xF1, 1, 0, 0x00,
   0x60, 3, 0, 0x00, 0x00, 0x00,

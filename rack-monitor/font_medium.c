@@ -1,4 +1,4 @@
-// Montserrat Medium (SIL Open Font License 1.1), aus dem LVGL-Paket uebernommen
+// Montserrat Medium (SIL Open Font License 1.1), taken from the LVGL package
 #include "fonts.h"
 const unsigned char font_medium_ttf[] = {
 0,1,0,0,0,17,1,0,0,4,0,16,71,68,69,70,177,108,179,92,

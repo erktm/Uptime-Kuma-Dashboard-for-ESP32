@@ -2,19 +2,19 @@
 #include <algorithm>
 #include <cstdio>
 
-static const size_t VERLAUF_MAX = 100;
+static const size_t HISTORY_MAX = 100;
 
-time_t zeitAusUtc(const char *s) {
+time_t parseUtc(const char *s) {
   int y, mo, d, h, mi, se;
   if (!s || sscanf(s, "%d-%d-%d%*c%d:%d:%d", &y, &mo, &d, &h, &mi, &se) != 6) return 0;
-  y -= mo <= 2;  // Tage seit 1970 nach Howard Hinnant, unabhaengig von der Zeitzone
+  y -= mo <= 2;  // days since 1970 by Howard Hinnant, independent of the time zone
   const int era = y / 400, yoe = y - era * 400;
   const int doy = (153 * (mo + (mo > 2 ? -3 : 9)) + 2) / 5 + d - 1;
-  const long tage = era * 146097L + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719468L;
-  return (time_t)tage * 86400 + h * 3600 + mi * 60 + se;
+  const long days = era * 146097L + yoe * 365 + yoe / 4 - yoe / 100 + doy - 719468L;
+  return (time_t)days * 86400 + h * 3600 + mi * 60 + se;
 }
 
-bool leseStatusseite(const char *json, size_t len, std::vector<Dienst> &dienste, ArduinoJson::Allocator *a) {
+bool parseStatusPage(const char *json, size_t len, std::vector<Service> &services, ArduinoJson::Allocator *a) {
   JsonDocument filter;
   filter["publicGroupList"][0]["monitorList"][0]["id"] = true;
   filter["publicGroupList"][0]["monitorList"][0]["name"] = true;
@@ -22,22 +22,22 @@ bool leseStatusseite(const char *json, size_t len, std::vector<Dienst> &dienste,
   if (deserializeJson(doc, json, len, DeserializationOption::Filter(filter))) return false;
   if (!doc["publicGroupList"].is<JsonArray>()) return false;
 
-  std::vector<Dienst> neu;
-  for (JsonObject gruppe : doc["publicGroupList"].as<JsonArray>()) {
-    for (JsonObject m : gruppe["monitorList"].as<JsonArray>()) {
-      Dienst d;
+  std::vector<Service> fresh;
+  for (JsonObject group : doc["publicGroupList"].as<JsonArray>()) {
+    for (JsonObject m : group["monitorList"].as<JsonArray>()) {
+      Service d;
       d.id = m["id"] | 0;
       d.name = m["name"] | "?";
-      for (const Dienst &alt : dienste)  // bekannten Zustand behalten, bis die Heartbeats da sind
-        if (alt.id == d.id) { std::string n = d.name; d = alt; d.name = n; }
-      neu.push_back(std::move(d));
+      for (const Service &old : services)  // keep the known state until the heartbeats arrive
+        if (old.id == d.id) { std::string n = d.name; d = old; d.name = n; }
+      fresh.push_back(std::move(d));
     }
   }
-  dienste.swap(neu);
+  services.swap(fresh);
   return true;
 }
 
-bool leseHeartbeats(const char *json, size_t len, std::vector<Dienst> &dienste, ArduinoJson::Allocator *a) {
+bool parseHeartbeats(const char *json, size_t len, std::vector<Service> &services, ArduinoJson::Allocator *a) {
   JsonDocument filter;
   JsonObject b = filter["heartbeatList"]["*"][0].to<JsonObject>();
   b["status"] = true;
@@ -48,24 +48,24 @@ bool leseHeartbeats(const char *json, size_t len, std::vector<Dienst> &dienste, 
   if (deserializeJson(doc, json, len, DeserializationOption::Filter(filter))) return false;
   if (!doc["heartbeatList"].is<JsonObject>()) return false;
 
-  for (Dienst &d : dienste) {
+  for (Service &d : services) {
     char key[24];
     snprintf(key, sizeof key, "%d", d.id);
     JsonArray beats = doc["heartbeatList"][key].as<JsonArray>();
-    d.status = UNBEKANNT;
+    d.status = UNKNOWN;
     d.ping = -1;
-    d.gestoertSeit = 0;
-    d.verlauf.clear();
+    d.downSince = 0;
+    d.history.clear();
     const size_t n = beats.size();
-    d.verlauf.reserve(std::min(n, VERLAUF_MAX));
+    d.history.reserve(std::min(n, HISTORY_MAX));
     size_t i = 0;
     for (JsonObject beat : beats) {
-      const Status s = (Status)(beat["status"] | (int)UNBEKANNT);
-      const time_t zeit = zeitAusUtc(beat["time"] | "");
+      const Status s = (Status)(beat["status"] | (int)UNKNOWN);
+      const time_t when = parseUtc(beat["time"] | "");
       const int ping = beat["ping"].is<float>() ? (int)std::min(beat["ping"].as<float>() + 0.5f, 32000.0f) : -1;
-      if (s != AUS) d.gestoertSeit = 0;
-      else if (!d.gestoertSeit) d.gestoertSeit = zeit;
-      if (n - i <= VERLAUF_MAX) d.verlauf.push_back({(uint32_t)zeit, (int16_t)ping, s});
+      if (s != DOWN) d.downSince = 0;
+      else if (!d.downSince) d.downSince = when;
+      if (n - i <= HISTORY_MAX) d.history.push_back({(uint32_t)when, (int16_t)ping, s});
       if (++i == n) {
         d.status = s;
         d.ping = ping;
@@ -73,7 +73,7 @@ bool leseHeartbeats(const char *json, size_t len, std::vector<Dienst> &dienste, 
     }
     snprintf(key, sizeof key, "%d_24", d.id);
     JsonVariant u = doc["uptimeList"][key];
-    d.verfuegbar24 = u.is<float>() ? u.as<float>() : -1;
+    d.uptime24 = u.is<float>() ? u.as<float>() : -1;
   }
   return true;
 }

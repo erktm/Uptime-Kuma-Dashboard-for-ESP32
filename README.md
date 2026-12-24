@@ -6,13 +6,11 @@ Tap a service to see its history, tap the header to go back.
 
 | Everything is fine | Something is down |
 | --- | --- |
-| ![Everything is fine](vorschau/bilder/2_alles_laeuft.png) | ![Something is down](vorschau/bilder/3_stoerung.png) |
+| ![Everything is fine](preview/images/2_all_up.png) | ![Something is down](preview/images/3_outage.png) |
 | **History of a service** | **Uptime Kuma can't be reached** |
-| ![History of a service](vorschau/bilder/9_historie.png) | ![Uptime Kuma can't be reached](vorschau/bilder/4_kuma_weg.png) |
+| ![History of a service](preview/images/9_history.png) | ![Uptime Kuma can't be reached](preview/images/4_kuma_unreachable.png) |
 
 The display only reads the public status page of Uptime Kuma, so you don't need an API key or a login for it.
-
-One thing to know up front: the texts on the screen, the config keys and the code comments are in German. You don't need to speak German to set it up, everything you need is explained here.
 
 ## What you need
 
@@ -43,39 +41,39 @@ Keep in mind that a status page is public. Anyone who can reach your Uptime Kuma
 
 ## Step 2: Prepare the SD card
 
-Copy `sd-karte/config.vorlage.json` to the card and rename it to `config.json`. It has to be in the top folder. Then fill in your WiFi and the address of Uptime Kuma:
+Copy `sd-card/config.example.json` to the card and rename it to `config.json`. It has to be in the top folder. Then fill in your WiFi and the address of Uptime Kuma:
 
 ```json
 {
-  "wlan": {
+  "wifi": {
     "name": "MyWiFi",
-    "passwort": "my password"
+    "password": "my password"
   },
   "kuma": {
-    "adresse": "http://192.168.1.20:3001",
-    "statusseite": "rack",
-    "abfrage_sekunden": 30
+    "url": "http://192.168.1.20:3001",
+    "status_page": "rack",
+    "poll_seconds": 30
   },
-  "anzeige": {
-    "helligkeit": 80,
-    "nacht_helligkeit": 10,
-    "nacht_von": "22:30",
-    "nacht_bis": "07:00",
-    "kopfstehend": false
+  "display": {
+    "brightness": 80,
+    "night_brightness": 10,
+    "night_from": "22:30",
+    "night_to": "07:00",
+    "upside_down": false
   }
 }
 ```
 
 | Key | What it does |
 | --- | --- |
-| `wlan.name`, `wlan.passwort` | Name and password of your WiFi |
-| `kuma.adresse` | Address of Uptime Kuma, starting with `http://` or `https://` |
-| `kuma.statusseite` | Slug of your status page |
-| `kuma.abfrage_sekunden` | How often the display asks for new data, from 10 to 600 seconds |
-| `anzeige.helligkeit` | Brightness in percent |
-| `anzeige.nacht_helligkeit` | Brightness at night in percent, 0 turns the light off |
-| `anzeige.nacht_von`, `anzeige.nacht_bis` | When the night starts and ends. If a service is down, the display stays bright |
-| `anzeige.kopfstehend` | Set this to `true` if the picture is upside down |
+| `wifi.name`, `wifi.password` | Name and password of your WiFi |
+| `kuma.url` | Address of Uptime Kuma, starting with `http://` or `https://` |
+| `kuma.status_page` | Slug of your status page |
+| `kuma.poll_seconds` | How often the display asks for new data, from 10 to 600 seconds |
+| `display.brightness` | Brightness in percent |
+| `display.night_brightness` | Brightness at night in percent, 0 turns the light off |
+| `display.night_from`, `display.night_to` | When the night starts and ends. If a service is down, the display stays bright |
+| `display.upside_down` | Set this to `true` if the picture is upside down |
 
 Put the card into the display. It copies the settings to its own memory when it starts, so you can take the card out afterwards. To change something later, edit the file, put the card back in and press RESET.
 
@@ -103,10 +101,10 @@ arduino-cli config add board_manager.additional_urls https://espressif.github.io
 Connect the display with the USB cable and run:
 
 ```bash
-./bauen.sh flash
+./build.sh flash
 ```
 
-The script finds the display on its own. If you have more than one board connected, add the port, for example `./bauen.sh flash /dev/ttyACM0`. If you leave out `flash`, it only builds the firmware and saves it as `firmware/rack-monitor.bin`.
+The script finds the display on its own. If you have more than one board connected, add the port, for example `./build.sh flash /dev/ttyACM0`. If you leave out `flash`, it only builds the firmware and saves it as `firmware/rack-monitor.bin`.
 
 ### Using the Arduino IDE, also on Windows
 
@@ -138,17 +136,17 @@ The color of the header shows how things are going:
 
 | Header | Meaning |
 | --- | --- |
-| Green, "Alle 6 Dienste laufen" | All 6 services are up |
-| Red, "1 von 6 gestört" | 1 of 6 services is down. It moves to the first tile and shows since when |
-| Red, "Kuma nicht erreichbar" | The display can't reach Uptime Kuma. The tiles turn gray because the data is old |
-| Red, "Kein WLAN" | No WiFi |
-| Yellow | A check failed and Uptime Kuma is trying again |
-| Blue | A service is in maintenance |
-| Gray | There is no data yet for at least one service |
+| Green, "All 6 services are up" | Nothing to do |
+| Red, "1 of 6 down" | A service is down. It moves to the first tile and shows since when |
+| Red, "Can't reach Kuma" | The display can't reach Uptime Kuma. The tiles turn gray because the data is old |
+| Red, "No WiFi" | The display has lost its WiFi connection |
+| Yellow, "Rechecking 1 of 6" | A check failed and Uptime Kuma is trying again |
+| Blue, "1 in maintenance" | You have set a maintenance window for a service in Uptime Kuma |
+| Gray, "5 of 6 up" | There is no data yet for at least one service |
 
 Every tile shows the response time, the uptime of the last 24 hours and the latest checks, with the newest one on the right. If you have more than eight services, the display switches pages every 10 seconds. Tap the header to switch right away.
 
-Tap a tile to open the history of that service. Failed checks are red, and you can tap a bar to see the time and response time of that check. To go back, tap the header, where it says "Zurück". The display also goes back on its own after a minute, or as soon as another service goes down.
+Tap a tile to open the history of that service. Failed checks are red, and you can tap a bar to see the time and response time of that check. To go back, tap the header, where it says "Back". The display also goes back on its own after a minute, or as soon as another service goes down.
 
 The history covers the last 100 checks, because that is what the status page provides. With one check per minute that is a bit more than an hour and a half. You can find older data in Uptime Kuma itself.
 
@@ -162,9 +160,9 @@ Please don't put Uptime Kuma on the internet without protection. The display onl
 
 ## Make it your own
 
-* **Time zone:** it is set to Germany. Look for `configTzTime` in `rack-monitor/netz.cpp`.
-* **Language:** most texts are in `rack-monitor/ui.cpp`. Error messages are also in `netz.cpp`, `config.cpp` and `rack-monitor.ino`.
-* **Design:** you can work on the interface without the display. `./vorschau/vorschau.sh` builds it for your computer, runs a few tests and saves screenshots in `vorschau/bilder`. To see your own data, run `./vorschau/vorschau.sh live https://uptime.example.com rack`. You need `clang` and Python 3, and so far I have only used it on a Mac.
+* **Time zone:** it is set to Germany. Look for `configTzTime` in `rack-monitor/kuma_client.cpp`.
+* **Texts:** most of them are in `rack-monitor/ui.cpp`. Error messages are also in `kuma_client.cpp`, `config.cpp` and `rack-monitor.ino`.
+* **Design:** you can work on the interface without the display. `./preview/preview.sh` builds it for your computer, runs a few tests and saves screenshots in `preview/images`. To see your own data, run `./preview/preview.sh live https://uptime.example.com rack`. You need `clang` and Python 3, and so far I have only used it on a Mac.
 
 Here is where you find things:
 
@@ -172,26 +170,26 @@ Here is where you find things:
 | --- | --- |
 | `rack-monitor/rack-monitor.ino` | Startup and main loop |
 | `rack-monitor/display.cpp` | Driver for the screen, touch and backlight |
-| `rack-monitor/netz.cpp` | WiFi, clock and requests to Uptime Kuma |
+| `rack-monitor/kuma_client.cpp` | WiFi, clock and requests to Uptime Kuma |
 | `rack-monitor/kuma.cpp` | Reads the answers from Uptime Kuma |
 | `rack-monitor/ui.cpp` | The interface, made with LVGL |
 | `rack-monitor/config.cpp` | Reads the settings |
-| `rack-monitor/lv_speicher.c` | Moves the LVGL memory to PSRAM so there is enough left for WiFi and TLS |
-| `sd-karte/config.vorlage.json` | Template for the SD card |
-| `vorschau/` | Tests and screenshots on your computer |
+| `rack-monitor/lvgl_psram.c` | Moves the LVGL memory to PSRAM so there is enough left for WiFi and TLS |
+| `sd-card/config.example.json` | Template for the SD card |
+| `preview/` | Tests and screenshots on your computer |
 
 ## When something doesn't work
 
 | The display says | What to do |
 | --- | --- |
-| "Einrichtung nötig" | `config.json` is missing or incomplete. The line below tells you what is wrong |
-| "Kein WLAN" | Check the WiFi name and password, and make sure the network offers 2.4 GHz |
-| "Statusseite "rack" fehlt (404)" | The slug in `config.json` doesn't match your status page |
-| "Zugriff verweigert (403)" | A proxy or firewall in front of Uptime Kuma blocks the display |
-| "... im DNS nicht gefunden" | This network can't resolve the name. Check the address or use the IP |
-| "Zertifikat von ... ungültig" | The certificate isn't trusted, see [HTTP or HTTPS](#http-or-https) |
-| "... antwortet nicht" | No answer. Check the address and port, and whether you can open it from the same WiFi |
-| "WLAN schwach" | The WiFi signal is too weak. This happens easily inside a metal rack, so try moving the display or your access point |
+| "Setup needed" | `config.json` is missing or incomplete. The line below tells you what is wrong |
+| "No WiFi" | Check the WiFi name and password, and make sure the network offers 2.4 GHz |
+| "Status page "rack" not found (404)" | The slug in `config.json` doesn't match your status page |
+| "Access denied (403)" | A proxy or firewall in front of Uptime Kuma blocks the display |
+| "... not found in DNS" | This network can't resolve the name. Check the address or use the IP |
+| "Certificate not trusted" | It isn't from Let's Encrypt, see [HTTP or HTTPS](#http-or-https) |
+| "No answer from ..." | Check the address and port, and whether you can open it from the same WiFi |
+| "Weak WiFi" | The signal is too weak and requests get lost. This happens easily inside a metal rack, so try moving the display or your access point |
 
 You can also read the log over USB. Replace the port with yours:
 
@@ -212,7 +210,7 @@ You can type these letters into the monitor:
 ## Credits and licenses
 
 * The startup sequence for the screen in `rack-monitor/st77922_init.h` is copied from the [Freenove repository](https://github.com/Freenove/Freenove_ESP32_S3_Display). It is licensed under [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/), so you can't use it commercially.
-* The font is Montserrat, Copyright 2011 The Montserrat Project Authors, licensed under the [SIL Open Font License 1.1](lizenzen/Montserrat-OFL.txt).
+* The font is Montserrat, Copyright 2011 The Montserrat Project Authors, licensed under the [SIL Open Font License 1.1](licenses/Montserrat-OFL.txt).
 * The interface uses [LVGL](https://lvgl.io) and [ArduinoJson](https://arduinojson.org), both under the MIT license. They are downloaded when you install the libraries and are not part of this repository.
 
 This is a hobby project and has nothing to do with the makers of Uptime Kuma or Freenove.

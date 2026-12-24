@@ -1,6 +1,6 @@
 #pragma once
-// Stammzertifikate von Let's Encrypt (ISRG): X1, X2 und die neueren Wurzeln YR und YE.
-// Wer eine andere Zertifizierungsstelle nutzt, haengt deren Stammzertifikat hier an.
+// Root certificates of Let's Encrypt (ISRG): X1, X2 and the newer roots YR and YE.
+// If you use another certificate authority, append its root certificate here.
 static const char ROOT_CAS[] =
   // isrg-root-x1
   "-----BEGIN CERTIFICATE-----\n"

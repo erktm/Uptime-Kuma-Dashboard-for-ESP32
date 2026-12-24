@@ -1,17 +1,17 @@
 #pragma once
-// Freenove FNK0104N: ST77922 (320 x 480, QSPI) mit Touch im selben Chip, quer betrieben.
+// Freenove FNK0104N: ST77922 (320 x 480, QSPI) with touch in the same chip, used in landscape.
 #include <stdint.h>
 
-constexpr int BREITE = 480;
-constexpr int HOEHE = 320;
+constexpr int SCREEN_W = 480;
+constexpr int SCREEN_H = 320;
 
 bool displayStart();
-void displayDrehen(bool kopfstehend);
-// Schreibt ein Rechteck (RGB565) an die logische Position. x, y, w und h muessen
-// durch 4 teilbar sein, das verlangt der Controller.
-void displayZeichne(int x, int y, int w, int h, const uint16_t *pixel);
-void displayHelligkeit(int prozent);
+void displayRotate(bool upsideDown);
+// Writes a rectangle (RGB565) at the logical position. x, y, w and h have to be
+// divisible by 4, the controller requires that.
+void displayDraw(int x, int y, int w, int h, const uint16_t *pixels);
+void displayBrightness(int percent);
 
 bool touchStart();
-void touchRohdaten(bool an);          // Register des Controllers mitschreiben, zur Fehlersuche
-bool touchGedrueckt(int &x, int &y);  // logische Position wie bei displayZeichne
+void touchRawLog(bool on);          // log the controller registers for debugging
+bool touchPressed(int &x, int &y);  // logical position as in displayDraw
